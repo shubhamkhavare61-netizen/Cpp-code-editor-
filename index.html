@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>C++ Editor</title>
+<style>
+:root{--bg:#1e1e1e;--side:#252526;--tab:#2d2d2d;--fg:#d4d4d4;--mut:#858585;--bd:#3c3c3c;--acc:#007acc;--sel:#37373d;
+--k:#569cd6;--t:#4ec9b0;--s:#ce9178;--c:#6a9955;--n:#b5cea8;--f:#dcdcaa;--p:#c586c0;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#fff;--side:#f3f3f3;--tab:#ececec;--fg:#333;--mut:#777;--bd:#ddd;--sel:#e4e6f1;
+--k:#0000ff;--t:#267f99;--s:#a31515;--c:#008000;--n:#098658;--f:#795e26;--p:#af00db;color-scheme:light}}
+:root[data-theme="light"]{--bg:#fff;--side:#f3f3f3;--tab:#ececec;--fg:#333;--mut:#777;--bd:#ddd;--sel:#e4e6f1;
+--k:#0000ff;--t:#267f99;--s:#a31515;--c:#008000;--n:#098658;--f:#795e26;--p:#af00db;color-scheme:light}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);font:13px system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
+#app{height:100%;display:grid;grid-template-columns:44px auto 1fr;grid-template-rows:1fr 22px;position:relative}
+#act{background:#333;display:flex;flex-direction:column;align-items:center;padding-top:6px;gap:4px}
+#act button{width:40px;height:40px;background:none;border:0;color:#aaa;font-size:20px;cursor:pointer;border-left:2px solid transparent}
+#act button.on{color:#fff;border-left-color:#fff}
+#side{width:200px;background:var(--side);border-right:1px solid var(--bd);display:flex;flex-direction:column;min-height:0}
+#side h4{margin:0;padding:10px 12px;font-size:11px;letter-spacing:.08em;color:var(--mut);display:flex;justify-content:space-between;align-items:center}
+#side h4 button{background:none;border:0;color:var(--fg);font-size:16px;cursor:pointer}
+.file{padding:5px 14px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.file:hover{background:var(--sel)}.file.on{background:var(--sel);color:var(--fg)}
+#newf{margin:0 8px 6px;padding:4px 6px;background:var(--bg);color:var(--fg);border:1px solid var(--acc);display:none;font:inherit}
+#main{display:flex;flex-direction:column;min-width:0;min-height:0}
+#top{display:flex;background:var(--tab);border-bottom:1px solid var(--bd);align-items:stretch}
+#tabs{display:flex;overflow-x:auto;flex:1}
+.tab{padding:9px 14px;color:var(--mut);cursor:pointer;white-space:nowrap;border-right:1px solid var(--bd);border-top:1px solid transparent}
+.tab.on{background:var(--bg);color:var(--fg);border-top-color:var(--acc)}
+#run{background:#0e7a3d;color:#fff;border:0;padding:0 14px;font:inherit;font-weight:600;cursor:pointer}
+#run:hover{background:#12934a}
+#ed{flex:1;display:flex;min-height:0;font:13px/20px ui-monospace,Menlo,Consolas,monospace}
+#ln{width:44px;padding:8px 8px 8px 0;text-align:right;color:var(--mut);overflow:hidden;white-space:pre;user-select:none}
+#wrap{position:relative;flex:1;min-width:0}
+#hl,#ta{position:absolute;inset:0;margin:0;padding:8px 12px;font:inherit;white-space:pre;tab-size:4;border:0;letter-spacing:0}
+#hl{overflow:hidden;pointer-events:none;color:var(--fg)}
+#ta{background:transparent;color:transparent;caret-color:var(--fg);resize:none;outline:none;overflow:auto;-webkit-text-fill-color:transparent}
+#ta::selection{background:rgba(0,122,204,.4);-webkit-text-fill-color:transparent}
+#hl .k{color:var(--k)}#hl .t{color:var(--t)}#hl .s{color:var(--s)}#hl .c{color:var(--c)}#hl .n{color:var(--n)}#hl .f{color:var(--f)}#hl .p{color:var(--p)}
+#term{height:150px;border-top:1px solid var(--bd);background:var(--bg);display:flex;flex-direction:column;min-height:0}
+#term h5{margin:0;padding:6px 12px;font-size:11px;letter-spacing:.08em;color:var(--mut);border-bottom:1px solid var(--bd);display:flex;justify-content:space-between}
+#stdin{background:var(--bg);color:var(--fg);border:0;border-bottom:1px solid var(--bd);padding:6px 12px;font:12px ui-monospace,Menlo,Consolas,monospace;resize:none;outline:none}
+#out{margin:0;padding:8px 12px;overflow:auto;flex:1;font:12px/18px ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap}
+#out .cmd{color:var(--t)}#out .err{color:#f48771}
+#st{grid-column:1/-1;background:var(--acc);color:#fff;display:flex;gap:16px;align-items:center;padding:0 10px;font-size:12px}
+#st .sp{flex:1}#st button{background:none;border:0;color:#fff;font:inherit;cursor:pointer}
+@media (max-width:640px){
+#side{position:absolute;left:44px;top:0;bottom:22px;z-index:5;display:none;box-shadow:4px 0 12px rgba(0,0,0,.4)}
+#side.open{display:flex}#app{grid-template-columns:44px 1fr}#st{grid-column:1/-1}
+#ln{width:36px}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="act"><button id="bx" class="on" title="Explorer">&#128193;</button></div>
+  <div id="side">
+    <h4>EXPLORER <button id="add" title="New file">+</button></h4>
+    <input id="newf" placeholder="filename.cpp, then Enter">
+    <div id="files"></div>
+  </div>
+  <div id="main">
+    <div id="top"><div id="tabs"></div><button id="run" title="Ctrl+Enter">&#9654; Run</button></div>
+    <div id="ed">
+      <div id="ln"></div>
+      <div id="wrap"><pre id="hl" aria-hidden="true"></pre><textarea id="ta" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea></div>
+    </div>
+    <div id="term"><h5><span>TERMINAL</span><span id="clr" style="cursor:pointer">CLEAR</span></h5><textarea id="stdin" placeholder="stdin (optional program input)" spellcheck="false" rows="1"></textarea><pre id="out"></pre></div>
+  </div>
+  <div id="st"><span id="pos">Ln 1, Col 1</span><span>Spaces: 4</span><span>C++</span><span class="sp"></span><button id="theme">Theme</button></div>
+</div>
+<script>
+var $=function(i){return document.getElementById(i)};
+var KEY="cpp-editor-files";
+var files=[{name:"main.cpp",code:"#include <iostream>\n#include <vector>\nusing namespace std;\n\nint main() {\n    vector<int> v = {5, 3, 8, 1};\n    int sum = 0;\n    for (int x : v) sum += x;\n    // print the total\n    cout << \"Sum = \" << sum << endl;\n    return 0;\n}\n"},
+{name:"utils.h",code:"#pragma once\n\nint square(int x) {\n    return x * x;\n}\n"}];
+var cur=0;
+try{var saved=JSON.parse(localStorage.getItem(KEY)||"null");if(saved&&saved.length)files=saved}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(files))}catch(e){}}
+
+var KW="if else for while do switch case break continue return class struct public private protected namespace using template typename new delete const static virtual override auto true false nullptr this try catch throw enum typedef sizeof".split(" ").join("|");
+var TY="int float double char bool void long short unsigned signed string vector map set size_t cout cin endl std".split(" ").join("|");
+var RE=new RegExp("(\\/\\/.*|\\/\\*[\\s\\S]*?\\*\\/)|(#\\s*\\w+)|(\"(?:\\\\.|[^\"\\\\\\n])*\"|'(?:\\\\.|[^'\\\\\\n])*')|\\b("+KW+")\\b|\\b("+TY+")\\b|\\b(\\d+\\.?\\d*)\\b|\\b([A-Za-z_]\\w*)(?=\\()","g");
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+function hl(t){var o="",last=0,m;RE.lastIndex=0;
+  while((m=RE.exec(t))){o+=esc(t.slice(last,m.index));
+    var c=m[1]?"c":m[2]?"p":m[3]?"s":m[4]?"k":m[5]?"t":m[6]?"n":"f";
+    o+='<span class="'+c+'">'+esc(m[0])+"</span>";last=RE.lastIndex}
+  return o+esc(t.slice(last))+"\n"}
+
+var ta=$("ta"),pre=$("hl"),ln=$("ln");
+function render(){var t=ta.value;pre.innerHTML=hl(t);
+  var n=t.split("\n").length,s="";for(var i=1;i<=n;i++)s+=i+"\n";ln.textContent=s;sync();pos()}
+function sync(){pre.scrollTop=ta.scrollTop;pre.scrollLeft=ta.scrollLeft;ln.scrollTop=ta.scrollTop}
+function pos(){var b=ta.value.slice(0,ta.selectionStart).split("\n");$("pos").textContent="Ln "+b.length+", Col "+(b[b.length-1].length+1)}
+function tabs(){
+  $("tabs").innerHTML="";$("files").innerHTML="";
+  files.forEach(function(f,i){
+    var t=document.createElement("div");t.className="tab"+(i===cur?" on":"");t.textContent=f.name;t.onclick=function(){open(i)};$("tabs").appendChild(t);
+    var e=document.createElement("div");e.className="file"+(i===cur?" on":"");e.textContent=f.name;e.onclick=function(){open(i);$("side").classList.remove("open")};$("files").appendChild(e)})}
+function open(i){files[cur].code=ta.value;cur=i;ta.value=files[i].code;tabs();render();save()}
+ta.addEventListener("input",function(){files[cur].code=ta.value;render();save()});
+ta.addEventListener("scroll",sync);
+["keyup","click","select"].forEach(function(ev){ta.addEventListener(ev,pos)});
+ta.addEventListener("keydown",function(e){
+  if(e.key==="Tab"){e.preventDefault();ta.setRangeText("    ",ta.selectionStart,ta.selectionEnd,"end");ta.dispatchEvent(new Event("input"))}
+  else if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();runCode()}
+  else if(e.key==="Enter"){e.preventDefault();var v=ta.value,s=ta.selectionStart,ls=v.lastIndexOf("\n",s-1)+1,line=v.slice(ls,s);
+    var ind=line.match(/^\s*/)[0];if(/\{\s*$/.test(line))ind+="    ";
+    ta.setRangeText("\n"+ind,s,ta.selectionEnd,"end");ta.dispatchEvent(new Event("input"))}});
+
+function log(s,c){var d=document.createElement("div");if(c)d.className=c;d.textContent=s;$("out").appendChild(d);$("out").scrollTop=1e9}
+var runCC="";
+function show(d){
+  $("out").innerHTML="";log("$ "+runCC,"cmd");
+  if(d.compileError){log(d.compileError,"err");return}
+  log("$ ./main","cmd");
+  if(d.stdout)log(d.stdout);
+  if(d.stderr)log(d.stderr,"err");
+  log("[exit code "+d.exitCode+(d.timedOut?", timed out after 5s":"")+"]","cmd")}
+window.onRunResult=show;
+function runCode(){
+  files[cur].code=ta.value;
+  var f=files[cur];
+  if(!/\.(cpp|cc|cxx)$/.test(f.name)){f=files.filter(function(x){return /\.(cpp|cc|cxx)$/.test(x.name)})[0]||f}
+  runCC="g++ "+f.name+" -o main";
+  $("out").innerHTML="";log("$ "+runCC,"cmd");log("Compiling...");
+  if(window.Android){window.Android.run(JSON.stringify(files),f.name,$("stdin").value);return}
+  fetch("/run",{method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({name:f.name,code:f.code,files:files,input:$("stdin").value})})
+  .then(function(r){return r.json()}).then(show)
+  .catch(function(){$("out").innerHTML="";log("Cannot reach the backend. Start it with: node server.js","err")})}
+$("run").onclick=runCode;$("clr").onclick=function(){$("out").innerHTML=""};
+$("bx").onclick=function(){$("side").classList.toggle("open")};
+
+$("add").onclick=function(){var n=$("newf");n.style.display="block";n.focus()};
+$("newf").addEventListener("keydown",function(e){
+  if(e.key==="Enter"&&this.value.trim()){files[cur].code=ta.value;files.push({name:this.value.trim(),code:""});cur=files.length-1;ta.value="";this.value="";this.style.display="none";tabs();render();save()}
+  else if(e.key==="Escape"){this.style.display="none"}});
+
+$("theme").onclick=function(){var r=document.documentElement,l=getComputedStyle(r).colorScheme==="light";r.setAttribute("data-theme",l?"dark":"light")};
+
+ta.value=files[cur].code;tabs();render();
+</script>
+</body>
+</html>
